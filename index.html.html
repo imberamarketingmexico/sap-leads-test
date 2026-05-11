@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Lead B2B</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-lg">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Contacto Comercial</h2>
+    
+    <form id="leadForm" class="space-y-4">
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Nombre</label>
+          <input type="text" id="nombre" required class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Apellido</label>
+          <input type="text" id="apellido" required class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Correo Electrónico (Corporativo)</label>
+        <input type="email" id="email" required class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Teléfono Móvil / Oficina</label>
+        <input type="tel" id="telefono" required class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Nombre de la Empresa</label>
+        <input type="text" id="empresa" required class="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-md hover:bg-blue-700 transition duration-300 mt-4">
+        Solicitar Información
+      </button>
+
+      <div id="statusMessage" class="hidden p-4 rounded-md mt-4 text-center font-medium"></div>
+
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('leadForm').addEventListener('submit', async function(e) {
+      e.preventDefault(); // Evitamos que la página brinque
+      
+      const btn = document.getElementById('submitBtn');
+      const statusBox = document.getElementById('statusMessage');
+      
+      // Estado de carga
+      btn.innerText = "Conectando con SAP...";
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+      statusBox.classList.add('hidden');
+
+      // Recolectamos los datos del formulario
+      const payload = {
+        nombre: document.getElementById('nombre').value,
+        apellido: document.getElementById('apellido').value,
+        email: document.getElementById('email').value,
+        telefono: document.getElementById('telefono').value,
+        empresa: document.getElementById('empresa').value
+      };
+
+      try {
+        // Hacemos la llamada a nuestra función Serverless de Vercel
+        const response = await fetch('/api/crear-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+          // Éxito
+          statusBox.textContent = "¡Información enviada con éxito! Nos pondremos en contacto.";
+          statusBox.className = "p-4 rounded-md mt-4 text-center font-medium bg-green-100 text-green-700 block";
+          document.getElementById('leadForm').reset();
+        } else {
+          // Error desde el servidor
+          throw new Error("No se pudo registrar el lead");
+        }
+      } catch (error) {
+        // Error de red o código
+        statusBox.textContent = "Hubo un error de conexión. Intenta nuevamente.";
+        statusBox.className = "p-4 rounded-md mt-4 text-center font-medium bg-red-100 text-red-700 block";
+      } finally {
+        // Restaurar botón
+        btn.innerText = "Solicitar Información";
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+    });
+  </script>
+</body>
+</html>
