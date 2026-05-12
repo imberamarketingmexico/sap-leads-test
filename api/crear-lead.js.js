@@ -19,8 +19,12 @@ export default async function handler(req, res) {
 
   // 2. Credenciales y URL de SAP
   const CPI_URL = "https://cloud-integration-test-rptuzxpq.it-cpi009-rt.cfapps.us20.hana.ondemand.com/http/manage-lead/create";
-  const TOKEN = Buffer.from("sb-7040fa3a-807a-49d0-a413-e60da36369e4!b43302|it-rt-cloud-integration-testrptuzxpq!b34:4e94535c-a393-472b-81b9-bc871c257107$BGE-rghRuVK4st_0TXCiSuWBIqMuLZM_QzIWRCNmlo=").toString('base64');
+  // PEGA ESTO:
+const rawToken = process.env.SAP_TOKEN;
+const TOKEN = Buffer.from(rawToken).toString('base64');
 
+
+  
   // 3. Extraemos lo que nos mandó el formulario HTML
   const { nombre, apellido, email, telefono, empresa } = req.body;
 
